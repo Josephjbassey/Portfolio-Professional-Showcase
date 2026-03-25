@@ -32,5 +32,6 @@ RUN SECRET_KEY="dummy-key-for-collectstatic" python manage.py collectstatic --no
 # Expose port
 EXPOSE 8000
 
-# Start Gunicorn server
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "portfolio_project.wsgi:application"]
+# Start the application using the start script
+RUN chmod +x /app/start.sh
+CMD ["/app/start.sh"]
