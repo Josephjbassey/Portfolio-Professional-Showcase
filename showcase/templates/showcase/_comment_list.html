@@ -1,0 +1,16 @@
+{% for comment in item.comments.all %}
+<div class="p-4 rounded-xl bg-slate-900/50 border border-slate-700/30 stagger-item hover:bg-slate-900/80 transition-colors" style="animation-duration: 0.4s;">
+    <div class="flex items-center justify-between mb-2">
+        <span class="font-bold text-white flex items-center gap-2">
+            <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-primary to-purple-500 flex items-center justify-center text-xs font-bold text-white uppercase">{{ comment.author_name|first }}</div>
+            {{ comment.author_name }}
+        </span>
+        <span class="text-xs text-slate-500">{{ comment.created_at|timesince }} ago</span>
+    </div>
+    <p class="text-slate-300 text-sm leading-relaxed">{{ comment.text }}</p>
+</div>
+{% empty %}
+<div class="text-center py-8">
+    <p class="text-slate-500 text-sm">No comments yet. Be the first to share your thoughts!</p>
+</div>
+{% endfor %}

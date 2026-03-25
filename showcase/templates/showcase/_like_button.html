@@ -1,0 +1,16 @@
+<button hx-post="{% url 'showcase:toggle_like' item.pk %}" 
+        hx-target="#like-container" 
+        hx-swap="innerHTML"
+        class="group flex items-center justify-center w-14 h-14 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/10 hover:bg-slate-800 transition-colors shadow-lg relative overflow-hidden focus:outline-none">
+    
+    <svg class="w-7 h-7 transition-all duration-300 {{ liked|yesno:'text-pink-500 animate-burst scale-110,text-white group-hover:scale-110' }}" 
+         fill="{{ liked|yesno:'currentColor,none' }}" 
+         stroke="currentColor" 
+         stroke-width="{{ liked|yesno:'0,1.5' }}"
+         viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+    </svg>
+    <div class="absolute -top-1 -right-1 bg-pink-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-slate-900">
+        {{ item.total_likes }}
+    </div>
+</button>

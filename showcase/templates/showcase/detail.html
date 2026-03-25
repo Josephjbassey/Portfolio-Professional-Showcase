@@ -1,0 +1,80 @@
+{% extends 'showcase/base.html' %}
+
+{% block title %}{{ item.title }} | Portfolio{% endblock %}
+
+{% block content %}
+<div class="mb-6 stagger-item" style="animation-delay: 0.1s">
+    <a href="{% url 'showcase:gallery' %}" class="inline-flex items-center gap-2 text-slate-400 hover:text-white transition-colors group">
+        <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Back to Gallery
+    </a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <!-- Left Column: Media Presentation -->
+    <div class="lg:col-span-2 stagger-item" style="animation-delay: 0.2s">
+        <div class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-700/50 shadow-2xl relative group">
+            {% if item.media_file.url|lower|slice:'-4:' == '.mp4' or item.media_file.url|lower|slice:'-5:' == '.webm' %}
+                <video src="{{ item.media_file.url }}" controls autoplay class="w-full max-h-[70vh] object-contain bg-black"></video>
+            {% else %}
+                <img src="{{ item.media_file.url }}" alt="{{ item.title }}" class="w-full max-h-[70vh] object-contain bg-black">
+            {% endif %}
+            
+            <!-- Like Interaction Hub -->
+            <div class="absolute bottom-6 left-6 right-6 flex justify-between items-end opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                <div class="bg-slate-900/80 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10 pointer-events-auto shadow-lg">
+                    <h2 class="text-xl font-bold text-white">{{ item.title }}</h2>
+                </div>
+                
+                <div class="pointer-events-auto" id="like-container">
+                    {% include 'showcase/_like_button.html' with item=item liked=liked %} 
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-8 prose prose-invert max-w-none text-slate-300">
+            <h3 class="text-2xl font-bold text-white mb-4">About the Project</h3>
+            <p class="whitespace-pre-line leading-relaxed text-lg">{{ item.description }}</p>
+        </div>
+    </div>
+
+    <!-- Right Column: Interactive Feedback -->
+    <div class="stagger-item" style="animation-delay: 0.3s">
+        <div class="sticky top-28 bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-2xl p-6 shadow-xl">
+            <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                Feedback & Comments
+            </h3>
+            
+            <!-- Comment Form (HTMX powered) -->
+            <form hx-post="{% url 'showcase:add_comment' item.pk %}" hx-target="#comments-wrapper" hx-swap="innerHTML" class="mb-8"
+                  x-data="{ submit() { this.$refs.form.reset(); } }" x-ref="form" @htmx:after-request="submit()">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <input type="text" name="author_name" placeholder="Your Name" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+                </div>
+                <div class="mb-4">
+                    <textarea name="text" placeholder="Share your thoughts..." required rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-primary to-blue-500 hover:from-blue-400 hover:to-primary text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 hover:shadow-[0_0_15px_rgba(56,189,248,0.4)] disabled:opacity-50 group">
+                    Post Comment
+                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+            </form>
+
+            <!-- Comments List -->
+            <div id="comments-wrapper" class="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+                {% include 'showcase/_comment_list.html' with item=item %}
+            </div>
+            
+            <style>
+                .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+                .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+                .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+                .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
+            </style>
+        </div>
+    </div>
+</div>
+{% endblock %}

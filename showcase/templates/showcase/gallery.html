@@ -1,0 +1,208 @@
+{% extends 'showcase/base.html' %}
+
+{% block title %}
+    {% if profile %}{{ profile.name }} | {{ profile.profession }}{% else %}Portfolio Gallery{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+{% if profile %}
+<section id="about" class="py-20 lg:py-32 flex flex-col-reverse md:flex-row items-center justify-between gap-12 stagger-item" style="animation-delay: 0.1s">
+    <div class="flex-1 text-center md:text-left">
+        <h1 class="text-5xl md:text-7xl font-extrabold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 leading-tight">
+            Hi, I'm {{ profile.name }}
+        </h1>
+        <h2 class="text-2xl md:text-3xl text-primary font-medium mb-6">{{ profile.profession }}</h2>
+        <p class="text-lg text-slate-400 mb-8 max-w-2xl leading-relaxed whitespace-pre-line">{{ profile.bio }}</p>
+        
+        <div class="flex flex-wrap items-center justify-center md:justify-start gap-4">
+            <a href="#contact" class="px-8 py-3 rounded-full bg-gradient-to-r from-primary to-blue-500 hover:from-blue-400 hover:to-primary text-white font-bold transition-all duration-300 shadow-[0_0_15px_rgba(56,189,248,0.4)] hover:shadow-[0_0_25px_rgba(56,189,248,0.6)] hover:-translate-y-1">
+                Let's Talk
+            </a>
+            <a href="#work" class="px-8 py-3 rounded-full border border-slate-700 hover:border-slate-500 text-slate-300 hover:text-white font-bold transition-all duration-300 bg-slate-800/50 hover:bg-slate-800">
+                View Work
+            </a>
+        </div>
+
+        {% if social_links %}
+        <div class="mt-10 flex items-center justify-center md:justify-start gap-6">
+            {% for link in social_links %}
+            <a href="{{ link.platform_url }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-slate-400 hover:text-primary transition-colors hover:-translate-y-1 transform duration-300" aria-label="{{ link.platform_name }}">
+                {% if link.icon_svg %}
+                    <div class="w-6 h-6 fill-current">{{ link.icon_svg|safe }}</div>
+                {% endif %}
+                <span class="font-medium font-mono text-sm tracking-wide">{{ link.handle }}</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    
+    {% if profile.profile_image %}
+    <div class="flex-1 flex justify-center md:justify-end">
+        <div class="relative group">
+            <div class="absolute -inset-1 bg-gradient-to-r from-primary to-purple-600 rounded-full blur opacity-50 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+            <img src="{{ profile.profile_image.url }}" alt="{{ profile.name }}" class="relative w-64 h-64 md:w-96 md:h-96 object-cover rounded-full border-4 border-slate-900 shadow-2xl transition-transform duration-500 group-hover:scale-[1.02]">
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+
+<!-- SERVICES SECTION -->
+{% if services %}
+<section id="services" class="py-20 border-t border-slate-800 stagger-item" style="animation-delay: 0.2s">
+    <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-5xl font-bold mb-4 text-white">My Services</h2>
+        <p class="text-slate-400 max-w-2xl mx-auto">What I can do for you and how we can collaborate.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for service in services %}
+        <div class="p-8 rounded-2xl bg-slate-800/30 border border-slate-700/50 hover:bg-slate-800/60 hover:border-primary/50 transition-all duration-300 group hover:-translate-y-2">
+            {% if service.icon_svg %}
+            <div class="w-14 h-14 mb-6 text-primary group-hover:scale-110 transition-transform duration-300">
+                {{ service.icon_svg|safe }}
+            </div>
+            {% else %}
+            <div class="w-14 h-14 mb-6 rounded-xl bg-primary/20 flex items-center justify-center text-primary font-bold text-2xl group-hover:scale-110 transition-transform duration-300">
+                {{ forloop.counter }}
+            </div>
+            {% endif %}
+            <h3 class="text-xl font-bold text-white mb-3 group-hover:text-primary transition-colors">{{ service.title }}</h3>
+            <p class="text-slate-400 leading-relaxed">{{ service.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+
+<!-- FEATURED WORK SECTION -->
+<section id="work" class="py-20 border-t border-slate-800">
+    <div class="text-center mb-16 stagger-item" style="animation-delay: 0.3s">
+        <h2 class="text-3xl md:text-5xl font-bold mb-4 text-white">Featured Work</h2>
+        <p class="text-slate-400 max-w-2xl mx-auto">Explore the latest projects, showcasing creativity, design, and technical excellence.</p>
+    </div>
+    
+    {% if items %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for item in items %}
+        <div class="stagger-item group relative rounded-2xl overflow-hidden bg-slate-800/50 border border-slate-700/50 hover:border-primary/50 transition-all duration-500 shadow-lg hover:shadow-[0_0_30px_rgba(56,189,248,0.15)] flex flex-col h-full" style="animation-delay: 0.{{ forloop.counter|add:3 }}s">
+            <!-- Media Container -->
+            <a href="{% url 'showcase:item_detail' item.pk %}" class="block aspect-[4/3] overflow-hidden relative">
+                {% if item.media_file.url|lower|slice:'-4:' == '.mp4' or item.media_file.url|lower|slice:'-5:' == '.webm' %}
+                    <video src="{{ item.media_file.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" muted loop onmouseover="this.play()" onmouseout="this.pause()"></video>
+                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/20">
+                        <div class="w-12 h-12 rounded-full bg-primary/80 backdrop-blur-sm flex items-center justify-center text-white">
+                            <svg class="w-6 h-6 ml-1" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4l12 6-12 6z"></path></svg>
+                        </div>
+                    </div>
+                {% else %}
+                    <img src="{{ item.media_file.url }}" alt="{{ item.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+                {% endif %}
+                
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-300"></div>
+                <div class="absolute top-4 right-4 bg-slate-900/60 backdrop-blur-md border border-white/10 rounded-full px-3 py-1 flex items-center gap-1.5 text-sm font-medium text-white shadow-lg">
+                    <svg class="w-4 h-4 text-pink-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path></svg>
+                    <span>{{ item.total_likes }}</span>
+                </div>
+            </a>
+            <div class="p-6 flex-grow flex flex-col justify-between">
+                <div>
+                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-primary transition-colors">{{ item.title }}</h3>
+                    <p class="text-slate-400 text-sm line-clamp-2">{{ item.description }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-20 stagger-item">
+        <h3 class="text-xl font-medium text-white mb-2">No work found</h3>
+        <p class="text-slate-400">Stay tuned for upcoming projects.</p>
+    </div>
+    {% endif %}
+</section>
+
+
+<!-- TESTIMONIALS SECTION -->
+{% if testimonials %}
+<section id="testimonials" class="py-20 border-t border-slate-800 relative">
+    <div class="text-center mb-16 stagger-item" style="animation-delay: 0.4s">
+        <h2 class="text-3xl md:text-5xl font-bold mb-4 text-white">Client Testimonials</h2>
+        <p class="text-slate-400 max-w-2xl mx-auto">Hear what others have to say about collaborating with me.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for testimonial in testimonials %}
+        <div class="p-8 rounded-2xl bg-slate-800/40 border border-slate-700/50 rotate-1 hover:rotate-0 transition-transform duration-300 relative group">
+            <div class="absolute -top-4 -left-4 text-primary opacity-20 group-hover:opacity-40 transition-opacity">
+                <svg class="w-12 h-12" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" /></svg>
+            </div>
+            <p class="text-slate-300 italic mb-6 relative z-10">"{{ testimonial.text }}"</p>
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-purple-500 flex items-center justify-center font-bold text-white uppercase shadow-lg">{{ testimonial.author_name|first }}</div>
+                <div>
+                    <h4 class="text-white font-bold">{{ testimonial.author_name }}</h4>
+                    <span class="text-xs text-slate-500">{{ testimonial.created_at|date:"M Y" }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+
+<!-- CONTACT SECTION -->
+<section id="contact" class="py-20 border-t border-slate-800 stagger-item" style="animation-delay: 0.5s">
+    <div class="max-w-3xl mx-auto bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-3xl p-8 md:p-12 shadow-2xl">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl md:text-5xl font-bold mb-4 text-white">Get in Touch</h2>
+            <p class="text-slate-400">Have a project in mind, or just want to say hi? Drop a message!</p>
+        </div>
+        
+        <div id="contact-form-container">
+            <form hx-post="{% url 'showcase:contact' %}" hx-target="#contact-form-container" hx-swap="innerHTML" class="space-y-6">
+                {% csrf_token %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-2">Name</label>
+                        <input type="text" name="name" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-2">Email</label>
+                        <input type="email" name="email" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-400 mb-2">Message</label>
+                    <textarea name="message" rows="5" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full md:w-auto px-8 py-3 rounded-full bg-primary hover:bg-sky-500 text-slate-900 font-bold transition-all duration-300 shadow-[0_0_15px_rgba(56,189,248,0.4)] hover:-translate-y-1">
+                    Send Message
+                </button>
+            </form>
+        </div>
+        
+        {% if profile.email or profile.phone %}
+        <div class="mt-12 pt-8 border-t border-slate-700/50 flex flex-wrap gap-8 justify-center">
+            {% if profile.email %}
+            <a href="mailto:{{ profile.email }}" class="flex items-center gap-2 text-slate-400 hover:text-white transition-colors">
+                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                {{ profile.email }}
+            </a>
+            {% endif %}
+            {% if profile.phone %}
+            <span class="flex items-center gap-2 text-slate-400">
+                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                {{ profile.phone }}
+            </span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}
